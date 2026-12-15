@@ -6,10 +6,11 @@
 
 **修复贝菈诺娃的噩梦射线与贝菈露洁的噩梦绽放无法命中空中目标的问题**
 
-![Palworld](https://img.shields.io/badge/Palworld-1.0.3-blue)
+![Palworld](https://img.shields.io/badge/Palworld-1.0.3_--_1.1-blue)
 ![UE4SS](https://img.shields.io/badge/UE4SS-Lua_Mod-green)
 ![Platform](https://img.shields.io/badge/Platform-Steam_only-orange)
 ![Install](https://img.shields.io/badge/Install-Client_only-success)
+[![Steam Workshop](https://img.shields.io/badge/Steam-Workshop-1b2838?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=3792272632)
 
 A dedicated server / non-host LAN bug — install on the game client, the server needs nothing.
 专服与非房主联机环境下的问题 —— 仅需在客户端安装，服务端无需任何改动。
@@ -83,7 +84,7 @@ Nothing else is changed. The aiming logic, target prediction and the raid boss a
 
 ### Requirements | 需求
 
-- Palworld on Steam（Steam 版帕鲁），built and tested on 1.0.3
+- Palworld on Steam（Steam 版帕鲁），built on 1.0.3 and verified through 1.1（基于 1.0.3 构建，已实测兼容至 1.1）
 - [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) installed on the **game client**（装在**游戏客户端**）
 
 ### Manual install | 手动安装
@@ -108,9 +109,9 @@ Nothing else is changed. The aiming logic, target prediction and the raid boss a
 
 ### Steam Workshop | 创意工坊
 
-Subscribe to the mod — it declares the workshop UE4SS (`UE4SSExperimentalPW`) as a dependency and the mod manager sets everything up. You can also install the package with the official [Palworld Mod Uploader](https://github.com/pocketpairjp/PalworldModUploader).
+Subscribe on [Steam Workshop (ID: 3792272632)](https://steamcommunity.com/sharedfiles/filedetails/?id=3792272632) — it declares the workshop UE4SS (`UE4SSExperimentalPW`) as a dependency and the mod manager sets everything up. You can also install the package with the official [Palworld Mod Uploader](https://github.com/pocketpairjp/PalworldModUploader).
 
-直接订阅即可。本 mod 声明了工坊版 UE4SS（`UE4SSExperimentalPW`）依赖，Mod 管理器会自动完成配置。也可以使用官方的 [Palworld Mod Uploader](https://github.com/pocketpairjp/PalworldModUploader) 安装。
+前往 [Steam 创意工坊（ID: 3792272632）](https://steamcommunity.com/sharedfiles/filedetails/?id=3792272632) 直接订阅即可。本 mod 声明了工坊版 UE4SS（`UE4SSExperimentalPW`）依赖，Mod 管理器会自动完成配置。也可以使用官方的 [Palworld Mod Uploader](https://github.com/pocketpairjp/PalworldModUploader) 安装。
 
 ### About the server | 关于服务器
 
@@ -134,7 +135,7 @@ Server owners install nothing. The mod runs entirely inside each player's game c
 ## ✅ Compatibility | 兼容性
 
 - **Platform | 平台**: Steam version only, the only platform actually tested（仅支持 Steam 版，也是唯一经过实际测试的平台）. Game Pass / Microsoft Store version untested（Game Pass / 微软商店版未测试）.
-- **Game version | 游戏版本**: built and tested on **1.0.3**（基于 **1.0.3** 构建与测试）. The mod hooks the skill blueprint by name, so small patches should keep working; if a future update renames it, the mod logs one error line and stays idle instead of crashing（本 mod 通过技能蓝图名称挂钩，小幅更新通常不受影响；若官方在后续更新中重命名技能，mod 只会在日志中输出一行错误并保持空闲，不会导致游戏崩溃）.
+- **Game version | 游戏版本**: built on **1.0.3** and verified through **1.1**（基于 **1.0.3** 构建，已实测兼容至 **1.1**）. The mod hooks the skill blueprint by name, so small patches should keep working; if a future update renames it, the mod logs one error line and stays idle instead of crashing（本 mod 通过技能蓝图名称挂钩，小幅更新通常不受影响；若官方在后续更新中重命名技能，mod 只会在日志中输出一行错误并保持空闲，不会导致游戏崩溃）.
 - **Saves | 存档**: the mod never touches save data, only one runtime value on a temporary in-game object（不接触任何存档数据，仅修改运行时一个临时对象上的数值）.
 
 ---
