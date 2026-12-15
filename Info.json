@@ -1,18 +1,18 @@
 {
     "ModName": "Bellanoir Beam Aim Fix",
     "PackageName": "BellanoirBeamAimFix",
-    "Thumbnail": "thumbnail.jpg",
-    "Version": "1.0.0",
+    "Thumbnail": "thumbnail.png",
+    "Version": "1.0.1",
     "DebugMode": false,
     "MinRevision": 82182,
-    "Author": "YOUR_NAME_HERE",
+    "Author": "AuraFlowZ(AlayLm)",
     "Dependencies": [
         "UE4SSExperimentalPW"
     ],
     "Tags": [
         "UE4SS",
-        "Gameplay",
-        "Bugs"
+        "Utilities",
+        "Gameplay"
     ],
     "InstallRule": [
         {

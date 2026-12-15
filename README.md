@@ -4,7 +4,7 @@
 
 **Fix Bellanoir's Nightmare Ray & Bellanoir Libero's Nightmare Bloom never reaching aerial targets**
 
-**修复贝拉诺娃的噩梦射线与贝菈露洁的噩梦绽放无法命中空中目标的问题**
+**修复贝菈诺娃的噩梦射线与贝菈露洁的噩梦绽放无法命中空中目标的问题**
 
 ![Palworld](https://img.shields.io/badge/Palworld-1.0.3-blue)
 ![UE4SS](https://img.shields.io/badge/UE4SS-Lua_Mod-green)
@@ -26,7 +26,7 @@ Bellanoir's Nightmare Ray and Bellanoir Libero's Nightmare Bloom fire a fan of e
 
 **中文**
 
-贝拉诺娃的噩梦射线和贝菈露洁的噩梦绽放会同时射出八道激光，在战场上形成一片扇形扫射。但在专用服务器上（或作为非房主加入他人联机房间时），这八道激光几乎始终保持水平：地面的敌人会被扫中，锁定的空中目标却从光束上方掠过，无法被命中。安装本 mod 后，激光会随锁定目标的高度上下调整，准确命中目标。
+贝菈诺娃的噩梦射线和贝菈露洁的噩梦绽放会同时射出八道激光，在战场上形成一片扇形扫射。但在专用服务器上（或作为非房主加入他人联机房间时），这八道激光几乎始终保持水平：地面的敌人会被扫中，锁定的空中目标却从光束上方掠过，无法被命中。安装本 mod 后，激光会随锁定目标的高度上下调整，准确命中目标。
 
 ### 这个 bug 只在这些情况下出现 | Where the bug happens
 
@@ -43,15 +43,15 @@ Bellanoir's Nightmare Ray and Bellanoir Libero's Nightmare Bloom fire a fan of e
 
 **English**
 
-The game rebuilds all eight lasers every frame using the caster's own facing direction, and turns the caster toward the locked target with a smoothing rotation whose speed multiplier (`HommingStrength`) defaults to **0.35**, meaning the body only turns a few percent per frame. A target sitting 40 to 90 degrees above you needs more turning than the cast time allows, so the lasers stay pinned near the horizon while the lock-on itself works perfectly.
+The game rebuilds all eight lasers every frame using the caster's own facing direction (`ActorRotation`), and turns the caster toward the locked target with a smoothing rotation whose speed multiplier (`HommingStrength`) defaults to **0.35**.
 
-In single player or as the co-op host, this smoothing runs on your own machine at full speed and lands in time, which is why those modes are unaffected. On a dedicated server, and for non-host clients whose aiming state comes from the server, the slow crawl is what you actually get.
+On the game's authority side (single player, co-op host, and the dedicated server itself), nothing resets the caster's pitch, so **0.35** accumulates smoothly and aims up at aerial targets without issue. On a non-host client (`SimulatedProxy`), however, Unreal's character movement smoothing and movement replication continuously pull the client-side `Pitch` back toward **0°** (horizontal), overpowering the slow **0.35** interpolation and pinning the client's beams to roughly **0°–2°** (nearly horizontal).
 
 **中文**
 
-游戏每一帧都会按施放者自身的朝向重新计算这八道激光的方向，而身体转向锁定目标采用的是平滑旋转，每帧仅转动很小幅度，转速由 `HommingStrength` 参数控制，默认值为 **0.35**。当目标位于上方 40–90 度范围内时，该转速不足以在技能持续时间内完成转向，激光因此始终贴着地平线扫射。锁定功能本身完全正常，问题仅在于身体未能及时转过去。
+游戏每一帧都会按施放者自身的朝向（`ActorRotation`）重新计算这八道激光的方向，而身体转向锁定目标采用的是平滑旋转，转速乘数 `HommingStrength` 默认值为 **0.35**。
 
-在单人游戏或联机房主模式下，转身动作在本机以全速运算，能够及时完成，因此不会出现此问题；而在专用服务器上以及作为非房主客户端时，角色的姿态来自服务器端的模拟，缓慢的转身过程会如实呈现，问题便随之暴露。
+在权威端（单人游戏、联机房主，以及专用服务器本身），角色俯仰角不会被外力清零，因此 **0.35** 可以逐帧平滑累加并正常抬头对准空中目标；但在非房主客户端（`SimulatedProxy`）上，虚幻引擎的角色移动网络平滑与位移同步会持续把客户端本地的 `Pitch` 拉回 **0°**（水平面），完全压过缓慢的 **0.35** 插值，导致客户端上的激光被按死在 **0°–2°**（几乎水平）。
 
 ```text
 RInterpTo(当前, FindLookAtRotation(...), DeltaTime * HommingStrength, RotateSpeed)
@@ -63,15 +63,15 @@ RInterpTo(当前, FindLookAtRotation(...), DeltaTime * HommingStrength, RotateSp
 
 **English**
 
-While the lasers are firing (`BeamActing == true`), the mod raises `HommingStrength` (a Blueprint property the skill only reads in its two aiming branches — verified by disassembling the skill's bytecode) so the game's own 3D aiming reaches the locked target within a frame or two. That is all it does.
+During the skill's 3D aiming phase (`StartHomming == true` & `MaintainHorizontal == false`, or while `BeamActing == true`), the mod raises `HommingStrength` (a Blueprint property the skill only reads in its two aiming branches — verified by disassembling the skill's bytecode) so the game's own 3D aiming reaches the locked target within a single frame, overriding the client-side pitch flattening. That is all it does.
 
-Nothing else is changed. The aiming logic, target prediction and the raid boss aim offset are the game's own code. The horizontal charge-up before the beams simply turns faster too. The game resets the value on the next cast, so nothing carries over. The mod only reads a few on/off flags and writes one number per frame, keeping its footprint as small as possible.
+Nothing else is changed. The aiming logic, target prediction and the raid boss aim offset are the game's own code. The game resets the value on the next cast, so nothing carries over. The mod only reads a few on/off flags and writes one number per frame, keeping its footprint as small as possible.
 
 **中文**
 
-激光发射期间（`BeamActing == true`），本 mod 会临时调高上述 `HommingStrength` 值（该属性仅在技能的两处瞄准分支中被读取——已通过反汇编技能字节码验证），使游戏自带的 3D 瞄准在一两帧内对准锁定目标。仅此而已。
+在技能进入 3D 瞄准阶段后（`StartHomming == true` 且 `MaintainHorizontal == false`，以及发射期间 `BeamActing == true`），本 mod 会临时调高上述 `HommingStrength` 值（该属性仅在技能的两处瞄准分支中被读取——已通过反汇编技能字节码验证），使游戏自带的 3D 瞄准在单帧内对准锁定目标，压过客户端网络同步对俯仰角的拉平。仅此而已。
 
-其余一切保持不变：瞄准逻辑、目标预测以及 raid boss 的瞄准偏移均为游戏自身的代码；发射前的水平蓄力阶段只是转向也随之加快；该参数会在下次施放时由游戏自动重置，不会残留。本 mod 每帧仅读取几个开关并写入一个数值，尽可能降低运行开销。
+其余一切保持不变：瞄准逻辑、目标预测以及 raid boss 的瞄准偏移均为游戏自身的代码；该参数会在下次施放时由游戏自动重置，不会残留。本 mod 每帧仅读取几个开关并写入一个数值，尽可能降低运行开销。
 
 ---
 
@@ -94,7 +94,7 @@ Nothing else is changed. The aiming logic, target prediction and the raid boss a
    ...\Pal\Binaries\Win64\ue4ss\
    ```
 
-2. Copy the whole `BellanoirBeamAimFix` folder into（将整个 `BellanoirBeamAimFix` 文件夹复制到）the client's（客户端的）`...\Pal\Binaries\Win64\ue4ss\Mods\` — keep the `enabled.txt` inside（保留其中的 `enabled.txt`）:
+2. Copy the whole `BellanoirBeamAimFix` folder into（将整个 `BellanoirBeamAimFix` 文件夹复制到）the client's（客户端的）`...\Pal\Binaries\Win64\ue4ss\Mods\` — keep the `enabled.txt` inside（保留其中的 `enabled.txt`；如果直接从 GitHub 下载 ZIP，请将解压后的文件夹重命名为 `BellanoirBeamAimFix`）:
 
    ```text
    ...\Pal\Binaries\Win64\ue4ss\Mods\
@@ -114,9 +114,9 @@ Subscribe to the mod — it declares the workshop UE4SS (`UE4SSExperimentalPW`) 
 
 ### About the server | 关于服务器
 
-Server owners install nothing. The mod runs entirely inside each player's game client and works against a completely vanilla server. Players without the mod keep seeing the horizontal beams; it does not bother anyone.
+Server owners install nothing. The mod runs entirely inside each player's game client, works against a completely vanilla server, and does not interfere with other players in the session.
 
-服主无需安装任何内容，服务器保持原样即可。mod 完全运行在每位玩家自己的客户端内，对纯净服务器同样有效；未安装 mod 的玩家看到的仍是水平的激光，互不影响。
+服主无需安装任何内容，服务器保持原样即可。mod 完全运行在每位玩家自己的客户端内，对纯净服务器同样有效，也不会影响同服其他未安装 mod 的玩家正常联机。
 
 ---
 
@@ -125,8 +125,9 @@ Server owners install nothing. The mod runs entirely inside each player's game c
 `BOOSTED_HOMMING` at the top of `Scripts/main.lua` (default `1000`) controls how hard the aim converges while firing（`Scripts\main.lua` 顶部的 `BOOSTED_HOMMING`，默认 `1000`，控制发射期间瞄准收敛的力度）.
 
 - Beams lag behind fast vertical movers → raise it（若光束跟不上快速垂直移动的目标，请调大该值）
-- Slight beam jitter → lower it toward `8`–`12`（若出现轻微光束抖动，可调低至 8–12 左右）
-- Edit the file and restart the game（修改后保存文件并重启游戏即可生效）
+- Note on lowering it: on dedicated servers, client-side movement smoothing and network updates continuously pull pitch back toward horizontal; setting this too low (e.g. `15`–`25`) causes severe sawtooth jitter instead of smoothing it out（注意：在专用服务器上，客户端移动平滑与网络同步会持续将俯仰角拉回水平，将该值调得过低（例如 `15`–`25`）反而会导致更严重的锯齿状抽搐）
+- Known limitation: for targets nearly straight overhead (~88°–90°), instant convergence near the vertical pole can cause slight visual jitter, which does not affect aiming（已知现象：当目标几乎位于正头顶 88°–90° 极限仰角时，由于接近垂直奇异点，光束可能出现轻微视觉抽搐，不影响正常瞄准）
+- Edit the file and restart the game — note that Steam Workshop updates will overwrite `Scripts/main.lua`（修改后保存并重启游戏生效；注意 Steam 创意工坊更新会覆盖 `Scripts/main.lua`）
 
 ---
 

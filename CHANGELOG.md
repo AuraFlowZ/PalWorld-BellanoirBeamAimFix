@@ -1,5 +1,19 @@
 # Changelog — BellanoirBeamAimFix
 
+## 1.0.1
+
+- Engage `HommingStrength` boost earlier during the 3D aiming phase
+  (`StartHomming=true` and `MaintainHorizontal=false`, with fallback to
+  `BeamActing=true`) to eliminate the sudden pitch snap on the first firing
+  frame.
+- Fix log spam when multiple Bellanoir / Bellanoir Libero cast simultaneously,
+  and fix `logOnce` error deduplication and error message reporting.
+- Remove unused empty post-hook callback, avoid per-tick closure allocations
+  and redundant validity checks, and harden preload/retry logic with
+  `StaticFindObject`, retry cap, and `ExecuteInGameThread` guard.
+- Update documentation with verified dual-side root cause details, author
+  metadata (`AuraFlowZ(AlayLm)`), and workshop thumbnail.
+
 ## 1.0.0 (public release)
 
 - First public release.
@@ -12,8 +26,9 @@
 
 ## Internal (pre-release history)
 
-- 2.0.x-2.1.x: investigation builds. Instrumented live casts on both client
-  and dedicated server; ruled out lock-on issues, flag desyncs and rotation
-  fights; identified the slow aim interpolation as the root cause; mapped
-  this UE4SS build's marshaling crash cases (string/table parameters and some
-  struct reads are banned); found the dedicated-server install optional.
+- Internal dev builds (numbered 2.0.x-2.1.x prior to resetting to 1.0.0 for
+  public release): instrumented live casts on both client and dedicated server;
+  ruled out lock-on issues, flag desyncs and rotation fights; identified the
+  slow aim interpolation as the root cause; mapped this UE4SS build's
+  marshaling crash cases (string/table parameters and some struct reads are
+  banned); found the dedicated-server install optional.
